@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="grlue Gil (GIL), the currency of grlue. Official Solana mint address, fixed supply and daily vesting schedule.">
+  <meta name="description" content="grlue Gil (GIL), the currency of grlue. Official Solana mint address, 0-SOL daily check-in onboarding, fixed supply and daily vesting schedule.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="grlue Gil (GIL)">
   <meta property="og:description" content="The currency of grlue. Official Solana mint: DN355ibWteCMRihi3bnaEGn2dXTZf6yKhr3zAC8aE9LZ">
@@ -22,6 +22,7 @@
   <header class="nav wrap">
     <a class="wordmark" href="#top" aria-label="grlue home">grlue</a>
     <nav aria-label="Sections">
+      <a class="nav-accent" href="#start">Start</a>
       <a href="#token">Token</a>
       <a href="#vesting">Vesting</a>
       <a href="#engrave">Engrave</a>
@@ -35,6 +36,17 @@
         <h1 id="title">grlue Gil</h1>
         <p class="purpose">The currency of grlue&nbsp;—<br>through green &amp; blue.</p>
 
+        <div class="hero-actions">
+          <a class="btn-primary" href="#start">
+            <span>Start with 0 SOL</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4 8.5l4 4 4-4"/></svg>
+          </a>
+          <a class="ext" href="https://t.me/grluegil_bot?start=site" target="_blank" rel="noopener">
+            Open @grluegil_bot
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10M12.5 3.5 4 12"/></svg>
+          </a>
+        </div>
+
         <div class="mint">
           <p class="label" id="mint-label">Official mint address</p>
           <div class="addr">
@@ -46,7 +58,7 @@
           </div>
         </div>
 
-        <p class="lock-line">All supply issued into four Jupiter Lock vaults<br>Released daily since Oct 4, 2026</p>
+        <p class="lock-line">All supply issued into four Jupiter Lock vaults · Released daily since Oct 4, 2026</p>
         <p class="released">Released to date <strong id="released">—</strong> GIL<span class="next" id="next-wrap" hidden><span class="sep" aria-hidden="true">·</span>next release in <span id="next">--:--:--</span></span></p>
       </div>
 
@@ -58,6 +70,149 @@
         <div class="v-tag" style="--a:198"><b>Operations</b><span>15% · 4 years</span></div>
         <div class="v-tag" style="--a:252"><b>Contributors</b><span>15% · 3 years<br>after a 1-year cliff</span></div>
       </figure>
+    </section>
+
+    <section class="start-flow wrap" id="start" aria-labelledby="start-title">
+      <div class="start-head">
+        <div>
+          <p class="eyebrow">3-step onboarding · 0 SOL</p>
+          <h2 id="start-title">Try GIL from a zero-SOL wallet</h2>
+        </div>
+        <p class="start-sub">Register any Solana address in Telegram, claim your first check-in with automatic engraving SOL, and carve a line on-chain.</p>
+      </div>
+
+      <div class="diagram-desktop">
+        <svg viewBox="0 0 1080 356" width="1080" height="356" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gil-steps-title gil-steps-desc">
+          <title id="gil-steps-title">How to try grlue Gil in 3 steps with 0 SOL</title>
+          <desc id="gil-steps-desc">Three ordered stages on one rail: 01 Register wallet in Telegram bot, 02 Daily check-in receiving 100 GIL plus a one-time SOL gas top-up as the focal step, and 03 Engrave a ring on Solana by burning 100 GIL.</desc>
+          <rect width="1080" height="356" fill="#f6f7f5"/>
+
+          <g aria-hidden="true">
+            <rect x="36" y="100" width="336" height="48" fill="#15181b" fill-opacity="0.045" data-role="rail" data-step="register" data-index="1"/>
+            <rect x="372" y="100" width="336" height="48" fill="#e4f0ec" fill-opacity="1" data-role="rail" data-step="checkin" data-index="2" data-focal="true"/>
+            <rect x="708" y="100" width="336" height="48" fill="#15181b" fill-opacity="0.045" data-role="rail" data-step="engrave" data-index="3"/>
+            <line x1="36" y1="100" x2="1044" y2="100" stroke="#cfd6d0" stroke-width="1"/>
+            <line x1="36" y1="148" x2="1044" y2="148" stroke="#cfd6d0" stroke-width="1"/>
+            <line x1="372" y1="100" x2="708" y2="100" stroke="#2f5d50" stroke-width="1.5"/>
+            <line x1="372" y1="148" x2="708" y2="148" stroke="#2f5d50" stroke-width="1.5"/>
+          </g>
+
+          <g aria-hidden="true">
+            <line x1="204" y1="48" x2="204" y2="80" stroke="#cfd6d0" stroke-width="1"/>
+            <line x1="540" y1="48" x2="540" y2="80" stroke="#2f5d50" stroke-width="1.5"/>
+            <line x1="876" y1="48" x2="876" y2="80" stroke="#cfd6d0" stroke-width="1"/>
+          </g>
+
+          <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="700" letter-spacing="0.12em" text-anchor="middle">
+            <text x="204" y="36" fill="#343b42" data-role="number" data-step="register">01</text>
+            <text x="540" y="36" fill="#2f5d50" data-role="number" data-step="checkin">02 · GAS TOP-UP</text>
+            <text x="876" y="36" fill="#343b42" data-role="number" data-step="engrave">03</text>
+          </g>
+
+          <g aria-hidden="true">
+            <circle cx="204" cy="124" r="36" fill="#f6f7f5" stroke="#15181b" stroke-width="1.25" data-role="medallion" data-step="register"/>
+            <circle cx="540" cy="124" r="36" fill="#f6f7f5" stroke="none"/>
+            <circle cx="540" cy="124" r="36" fill="#e4f0ec" stroke="#2f5d50" stroke-width="1.75" data-role="medallion" data-step="checkin" data-focal="true"/>
+            <circle cx="876" cy="124" r="36" fill="#f6f7f5" stroke="#15181b" stroke-width="1.25" data-role="medallion" data-step="engrave"/>
+          </g>
+
+          <g aria-hidden="true" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(192,112)" stroke="#15181b">
+              <path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12"/>
+              <path d="M20 12v4h-4a2 2 0 0 1 0 -4h4"/>
+            </g>
+            <g transform="translate(528,112)" stroke="#2f5d50">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M8.5 12.2l2.3 2.3l4.7 -5"/>
+            </g>
+            <g transform="translate(864,112)" stroke="#15181b">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="5"/>
+              <circle cx="12" cy="12" r="1.5" fill="#15181b"/>
+            </g>
+          </g>
+
+          <g font-family="'Avenir Next', Avenir, 'Nunito Sans', sans-serif" font-size="18" font-weight="600" text-anchor="middle">
+            <text x="204" y="196" fill="#15181b">Register wallet</text>
+            <text x="540" y="196" fill="#2f5d50">Daily check-in</text>
+            <text x="876" y="196" fill="#15181b">Engrave a ring</text>
+          </g>
+
+          <g aria-hidden="true">
+            <rect x="84" y="212" width="240" height="28" rx="3" fill="#ffffff" stroke="#cfd6d0" stroke-width="1"/>
+            <rect x="398" y="212" width="284" height="28" rx="3" fill="#ffffff" stroke="#2f5d50" stroke-width="1.25"/>
+            <rect x="748" y="212" width="256" height="28" rx="3" fill="#ffffff" stroke="#cfd6d0" stroke-width="1"/>
+          </g>
+          <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
+            <text x="204" y="230" fill="#15181b">/wallet &lt;Solana address&gt;</text>
+            <text x="540" y="230" fill="#234b40">/checkin → 100 GIL + SOL gas</text>
+            <text x="876" y="230" fill="#15181b">Burn 100 GIL · 1–24 chars</text>
+          </g>
+
+          <g font-family="'Avenir Next', Avenir, 'Nunito Sans', sans-serif" font-size="13.5" font-weight="500" fill="#343b42" text-anchor="middle">
+            <text x="204" y="268">Join @grluegil and message</text>
+            <text x="204" y="288">@grluegil_bot — 0 SOL works</text>
+
+            <text x="540" y="268">First check-in includes 1× SOL gas</text>
+            <text x="540" y="288">for 0-SOL wallets (first 10) · 10/day after</text>
+
+            <text x="876" y="268">Sign below in your Solana wallet</text>
+            <text x="876" y="288">Top 3 burns rotate on the rings above</text>
+          </g>
+
+          <g aria-hidden="true">
+            <line x1="36" y1="316" x2="1044" y2="316" stroke="#d9dfd9" stroke-width="1"/>
+            <circle cx="48" cy="336" r="5" fill="#f6f7f5" stroke="#15181b" stroke-width="1.25"/>
+            <circle cx="204" cy="336" r="5" fill="#e4f0ec" stroke="#2f5d50" stroke-width="1.5"/>
+          </g>
+          <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#343b42">
+            <text x="62" y="340">Standard step</text>
+            <text x="218" y="340" fill="#2f5d50">Zero-SOL gas top-up step</text>
+            <text x="1044" y="340" text-anchor="end">On-chain SPL burn + Memo · No price or return promises</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="steps-mobile" aria-label="Three onboarding steps">
+        <div class="m-step">
+          <div class="m-badge">01</div>
+          <div class="m-body">
+            <div class="m-title">Register wallet</div>
+            <span class="m-cmd">/wallet &lt;Solana address&gt;</span>
+            <p class="m-desc">Join @grluegil and message @grluegil_bot — 0 SOL works.</p>
+          </div>
+        </div>
+        <div class="m-step is-focal">
+          <div class="m-badge">02</div>
+          <div class="m-body">
+            <span class="m-kicker">Gas top-up included</span>
+            <div class="m-title">Daily check-in</div>
+            <span class="m-cmd">/checkin → 100 GIL + SOL gas</span>
+            <p class="m-desc">First check-in sends 100 GIL plus 1× SOL gas for 0-SOL wallets (first 10), then 10 GIL/day.</p>
+          </div>
+        </div>
+        <div class="m-step">
+          <div class="m-badge">03</div>
+          <div class="m-body">
+            <div class="m-title">Engrave a ring</div>
+            <span class="m-cmd">Burn 100 GIL · 1–24 chars</span>
+            <p class="m-desc">Sign below in your Solana wallet. Top 3 burns rotate on the rings above.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-bar">
+        <div class="start-cta-group">
+          <a class="btn-primary" href="https://t.me/grluegil_bot?start=site" target="_blank" rel="noopener">
+            <span>Open @grluegil_bot on Telegram</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10M12.5 3.5 4 12"/></svg>
+          </a>
+          <a class="ext" href="#engrave">
+            Jump to Engrave
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4 8.5l4 4 4-4"/></svg>
+          </a>
+        </div>
+      </div>
     </section>
 
     <section class="details wrap" aria-label="Token and vesting details">
@@ -98,7 +253,10 @@
       </div>
       <div class="eng-list">
         <h3>Engraved <span class="eng-total">· <span id="ring-burned">0</span> GIL burned</span></h3>
-        <p class="eng-empty" id="ring-empty">No rings yet. The first engraving takes the first ring.</p>
+        <div class="eng-empty" id="ring-empty">
+          <p>No rings loaded yet. The first engraving takes the first ring.</p>
+          <a class="ext" href="https://t.me/grluegil_bot?start=site" target="_blank" rel="noopener">Get 100 GIL + gas via @grluegil_bot<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10M12.5 3.5 4 12"/></svg></a>
+        </div>
         <ol id="ring-list"></ol>
       </div>
     </section>
@@ -123,8 +281,9 @@
 
   <footer class="foot wrap">
     <span>© 2026 grlue</span>
-    <a href="https://x.com/grluegil" target="_blank" rel="noopener">X</a>
+    <a href="https://t.me/grluegil_bot?start=site" target="_blank" rel="noopener">Check-in bot</a>
     <a href="https://t.me/grluegil" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://x.com/grluegil" target="_blank" rel="noopener">X</a>
     <a href="https://solscan.io/token/DN355ibWteCMRihi3bnaEGn2dXTZf6yKhr3zAC8aE9LZ" target="_blank" rel="noopener">Solscan</a>
     <a href="https://github.com/grlue/gil" target="_blank" rel="noopener">Token metadata</a>
   </footer>
