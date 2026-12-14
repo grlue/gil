@@ -40,19 +40,30 @@
     const cache = load();
     let hidden = [];
     try { hidden = await fetch('rings-hidden.json', { cache: 'no-store' }).then((r) => r.json()); } catch {}
-    const sigs = await rpc('getSignaturesForAddress', [MINT, { limit: 1000 }]);
-    for (const s of sigs) {
-      if (s.err || !s.memo || !s.memo.includes(TAG) || s.signature in cache) continue;
-      try {
-        const tx = await rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
-        if (tx) cache[s.signature] = parse(tx);
-      } catch { /* try again next visit */ }
-    }
+    try {
+      const seed = await fetch('rings-seed.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {}));
+      for (const [sig, entry] of Object.entries(seed || {})) {
+        if (entry && !(sig in cache)) cache[sig] = entry;
+      }
+    } catch {}
+    let rpcFailed = false;
+    try {
+      const sigs = await rpc('getSignaturesForAddress', [MINT, { limit: 1000 }]);
+      for (const s of sigs) {
+        if (s.err || !s.memo || !s.memo.includes(TAG) || s.signature in cache) continue;
+        try {
+          const tx = await rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+          if (tx) cache[s.signature] = parse(tx);
+        } catch { /* try again next visit */ }
+      }
+    } catch { rpcFailed = true; }
     save(cache);
-    return Object.entries(cache)
+    const list = Object.entries(cache)
       .filter(([sig, e]) => e && !hidden.includes(sig))
       .map(([sig, e]) => ({ sig, ...e }))
       .sort((a, b) => b.amount - a.amount || a.time - b.time);
+    if (rpcFailed && !list.length) throw new Error('RPC unavailable');
+    return list;
   };
 
   const render = (list, supply) => {
