@@ -46,12 +46,17 @@
     if (!Number.isInteger(gil) || gil < 0 || !(sol >= 0) || (gil === 0 && sol === 0)) throw new Error('Enter a whole GIL amount and/or a SOL amount.');
     const owner = new W.PublicKey(account.address), mint = new W.PublicKey(MINT), token = new W.PublicKey(TOKEN), ataProg = new W.PublicKey(ATA);
     const ataOf = (o) => W.PublicKey.findProgramAddressSync([o.toBuffer(), token.toBuffer(), mint.toBuffer()], ataProg)[0];
-    const [bal, lamports] = await Promise.all([
+    const rentOf = (size) => rpc('getMinimumBalanceForRentExemption', [size]);
+    const [bal, dest, lamports, rent, ataRent] = await Promise.all([
       gil > 0 ? rpc('getAccountInfo', [ataOf(owner).toBase58(), { encoding: 'jsonParsed' }]) : null,
-      rpc('getBalance', [account.address]).then((r) => r.value)]);
+      gil > 0 ? rpc('getAccountInfo', [ataOf(to).toBase58(), { encoding: 'base64' }]) : null,
+      rpc('getBalance', [account.address]).then((r) => r.value), rentOf(0), rentOf(165)]);
     const have = BigInt(bal?.value?.data?.parsed?.info?.tokenAmount?.amount ?? 0);
     if (have < BigInt(gil) * 10n ** 9n) throw new Error(`This wallet holds ${Number(have / 10n ** 9n).toLocaleString('en-US')} GIL, less than the ${gil.toLocaleString('en-US')} GIL to send.`);
-    if (lamports < Math.round(sol * 1e9) + 5000) throw new Error(`This wallet holds ${lamports / 1e9} SOL, not enough for ${sol > 0 ? 'this amount and ' : ''}the network fee.`);
+    // A first GIL transfer to a wallet also pays for its token account.
+    const opens = gil > 0 && !dest?.value;
+    const cost = Math.round(sol * 1e9) + 5000 + (opens ? ataRent : 0), left = lamports - cost;
+    if (left < 0 || (left > 0 && left < rent)) throw new Error(`This needs ${Math.ceil((cost + rent) / 1e5) / 1e4} SOL in your wallet${opens ? ', because the receiving wallet has never held GIL' : ''}. It holds ${lamports / 1e9} SOL.`);
     const { blockhash } = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value;
     const tx = new W.Transaction({ feePayer: owner, recentBlockhash: blockhash });
     if (sol > 0) tx.add(W.SystemProgram.transfer({ fromPubkey: owner, toPubkey: to, lamports: Math.round(sol * 1e9) }));

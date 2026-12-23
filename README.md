@@ -11,7 +11,7 @@ Public token metadata for grlue Gil, the currency of the grlue world.
 
 - `gil.png` — token icon
 - `gil.json` — token metadata (name, symbol, description, image)
-- `index.html`, `home.css`, `gil.js`, `rings.js`, `assets/`, `vendor/` — the website (`vendor/` holds @solana/web3.js 1.99.0, MIT)
+- `index.html`, `send.html`, `404.html`, `home.css`, `gil.js`, `rings.js`, `send.js`, `assets/`, `vendor/` — the website (`vendor/` holds @solana/web3.js 1.99.0, MIT)
 - `rings-seed.json` — engraved rings copied from the chain, so older rings stay visible
 - `rings-hidden.json` — engraved rings hidden from the website (by transaction signature)
 

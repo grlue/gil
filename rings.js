@@ -22,7 +22,8 @@
   const save = (c) => { try { localStorage.setItem(CACHE, JSON.stringify(c)); } catch {} };
   const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
   const BANNED = /https?:|www\.|t\.me|@|\.(com|net|org|io|xyz|me|gg|app|kr)\b/i;
-  const clean = (t) => t.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮]/g, '').trim();
+  // U+200D stays: it joins family and similar emoji. Text made only of invisible characters counts as empty.
+  const clean = (t) => { const s = t.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u202a-\u202e]/g, '').trim(); return /[^\u200d\ufe0e\ufe0f\s]/.test(s) ? s : ''; };
 
   // ---------- Reading ----------
   const parse = (tx) => {
@@ -32,7 +33,7 @@
     const memo = ix.find((i) => i.program === 'spl-memo' && typeof i.parsed === 'string' && i.parsed.startsWith(TAG));
     if (!burn || !memo) return null;
     const raw = BigInt(burn.parsed.info.tokenAmount?.amount ?? burn.parsed.info.amount);
-    const text = clean(memo.parsed.slice(TAG.length)).slice(0, 32);
+    const text = [...clean(memo.parsed.slice(TAG.length))].slice(0, 32).join('');
     if (!text) return null;
     return { text, amount: Number(raw / 10n ** DECIMALS), owner: burn.parsed.info.authority || burn.parsed.info.multisigAuthority, time: tx.blockTime };
   };
@@ -175,7 +176,10 @@
     const { blockhash } = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value;
     const tx = new W.Transaction({ feePayer: owner, recentBlockhash: blockhash }).add(burn, memo);
     // Wallets add a priority fee unless a price is already set. The bot's SOL covers the base fee only, so pin the price to zero there.
-    if (left < rent + 100000) tx.instructions.unshift(W.ComputeBudgetProgram.setComputeUnitLimit({ units: 800000 }), W.ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 0 }));
+    const tight = left < rent + 100000;
+    if (tight) tx.instructions.unshift(W.ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 0 }));
+    // The memo program spends compute per byte, so emoji-heavy words need more than the default limit.
+    if (tight || new TextEncoder().encode(text).length > 72) tx.instructions.unshift(W.ComputeBudgetProgram.setComputeUnitLimit({ units: 800000 }));
     const bytes = tx.serialize({ requireAllSignatures: false, verifySignatures: false });
     status(`Approve burning ${amount.toLocaleString('en-US')} GIL in your wallet.`);
     let sig;
@@ -207,7 +211,7 @@
     catch (e) { status(e.message || String(e), true); }
     finally { busy = false; $('ring-go').disabled = false; }
   });
-  $('ring-text').addEventListener('input', () => { $('ring-count').textContent = `${[...$('ring-text').value].length}/${MAX_LEN}`; });
+  $('ring-text').addEventListener('input', () => { const n = [...$('ring-text').value].length; $('ring-count').textContent = `${n}/${MAX_LEN}`; $('ring-count').dataset.bad = n > MAX_LEN ? '1' : ''; });
 
   refresh();
 })();
