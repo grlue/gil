@@ -8,6 +8,7 @@
   const MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
   const TAG = 'grlue ring: ';
   const MIN_BURN = 100, MAX_LEN = 24, DECIMALS = 9n;
+  const FEE = 5000; // lamports for the one signature
   const CACHE = 'gil-rings-v1';
   const $ = (id) => document.getElementById(id);
 
@@ -119,9 +120,28 @@
     return out;
   };
 
+  // Phone browsers have no wallet, so link straight into the wallet apps' own browsers.
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const offerApps = () => {
+    if (!touch || $('ring-apps') || usable().length) return;
+    const here = encodeURIComponent('https://gil.grlue.com/#engrave'), ref = encodeURIComponent('https://gil.grlue.com');
+    const p = document.createElement('p'); p.id = 'ring-apps'; p.className = 'eng-apps';
+    for (const [name, base] of [['Phantom', 'https://phantom.com/ul/browse/'], ['Solflare', 'https://solflare.com/ul/v1/browse/']]) {
+      const a = document.createElement('a'); a.className = 'ext'; a.href = `${base}${here}?ref=${ref}`; a.textContent = `Open in ${name}`;
+      p.append(a);
+    }
+    $('ring-status').after(p);
+  };
+  setTimeout(offerApps, 1500); // wallets register themselves shortly after load
+
   const connect = async () => {
     const ws = usable();
-    if (!ws.length) throw new Error('No Solana wallet found. Open this page in your wallet app\'s browser (Phantom, Solflare or Coinbase Wallet).');
+    if (!ws.length) {
+      offerApps();
+      throw new Error(touch ? 'This browser has no Solana wallet. Open this page in your wallet app.'
+        : 'No Solana wallet found. Add a wallet extension such as Phantom or Solflare, then reload this page.');
+    }
+    $('ring-apps')?.remove();
     wallet = ws[0];
     const r = await wallet.features['standard:connect'].connect();
     account = (r.accounts || wallet.accounts).find((a) => (a.chains || ['solana:mainnet']).includes('solana:mainnet')) || (r.accounts || wallet.accounts)[0];
@@ -143,13 +163,19 @@
     const raw = BigInt(amount) * 10n ** DECIMALS;
     const bal = await rpc('getAccountInfo', [ata.toBase58(), { encoding: 'jsonParsed' }]);
     const have = BigInt(bal?.value?.data?.parsed?.info?.tokenAmount?.amount ?? 0);
-    if (have < raw) throw new Error(`This wallet holds ${Number(have / 10n ** DECIMALS).toLocaleString('en-US')} GIL.`);
+    if (have < raw) throw new Error(`Engraving this takes ${amount.toLocaleString('en-US')} GIL. This wallet holds ${Number(have / 10n ** DECIMALS).toLocaleString('en-US')} GIL.`);
+    // After the fee an account must be empty or keep the rent minimum, otherwise Solana rejects it.
+    const [sol, rent] = await Promise.all([rpc('getBalance', [account.address]).then((r) => r.value), rpc('getMinimumBalanceForRentExemption', [0])]);
+    const left = sol - FEE;
+    if (left < 0 || (left > 0 && left < rent)) throw new Error(`The network fee needs ${Math.ceil((rent + FEE) / 1e5) / 1e4} SOL in this wallet. It holds ${sol / 1e9} SOL.`);
     const data = new Uint8Array(10); data[0] = 15; new DataView(data.buffer).setBigUint64(1, raw, true); data[9] = Number(DECIMALS);
     const burn = new W.TransactionInstruction({ programId: token, keys: [
       { pubkey: ata, isSigner: false, isWritable: true }, { pubkey: mint, isSigner: false, isWritable: true }, { pubkey: owner, isSigner: true, isWritable: false }], data });
     const memo = new W.TransactionInstruction({ programId: new W.PublicKey(MEMO), keys: [{ pubkey: owner, isSigner: true, isWritable: false }], data: new TextEncoder().encode(TAG + text) });
     const { blockhash } = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value;
     const tx = new W.Transaction({ feePayer: owner, recentBlockhash: blockhash }).add(burn, memo);
+    // Wallets add a priority fee unless a price is already set. The bot's SOL covers the base fee only, so pin the price to zero there.
+    if (left < rent + 100000) tx.instructions.unshift(W.ComputeBudgetProgram.setComputeUnitLimit({ units: 800000 }), W.ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 0 }));
     const bytes = tx.serialize({ requireAllSignatures: false, verifySignatures: false });
     status(`Approve burning ${amount.toLocaleString('en-US')} GIL in your wallet.`);
     let sig;
